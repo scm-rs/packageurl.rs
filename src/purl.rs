@@ -399,6 +399,29 @@ mod tests {
     }
 
     #[test]
+    fn test_from_str_empty_version_and_subpath_are_absent() {
+        // The spec says an empty version or subpath is the same as none.
+        let purl = PackageUrl::from_str("pkg:generic/name@").unwrap();
+        assert_eq!(purl.version(), None);
+        assert_eq!(purl.to_string(), "pkg:generic/name");
+
+        for raw in [
+            "pkg:generic/name#",
+            "pkg:generic/name#/",
+            "pkg:generic/name@1#",
+        ] {
+            let purl = PackageUrl::from_str(raw).unwrap();
+            assert_eq!(purl.subpath(), None, "{raw}");
+        }
+        assert_eq!(
+            PackageUrl::from_str("pkg:generic/name@1#")
+                .unwrap()
+                .to_string(),
+            "pkg:generic/name@1"
+        );
+    }
+
+    #[test]
     fn test_to_str() {
         let canonical = "pkg:type/name/space/name@version?k1=v1&k2=v2#sub/path";
         let purl_string = PackageUrl::new("type", "name")
