@@ -47,7 +47,13 @@ pub fn parse_subpath(input: &str) -> Result<(&str, Option<String>)> {
                 return Err(Error::InvalidSubpathSegment(decoded.to_string()));
             }
         }
-        Ok((&input[..i], Some(subpath)))
+        // An empty subpath (a bare '#', or only slashes) is no subpath.
+        let subpath = if subpath.is_empty() {
+            None
+        } else {
+            Some(subpath)
+        };
+        Ok((&input[..i], subpath))
     } else {
         Ok((input, None))
     }
@@ -80,10 +86,16 @@ pub fn parse_version(input: &str) -> Result<(&str, Option<String>)> {
     match input.quickrfind(b'@') {
         // An '@' followed by a further '/' sits inside the namespace (an npm
         // scope like pkg:npm/@babel/core), not in front of a version.
-        Some(i) if !input[i + 1..].contains('/') => Ok((
-            &input[..i],
-            Some(input[i + 1..].decode().decode_utf8()?.into()),
-        )),
+        Some(i) if !input[i + 1..].contains('/') => {
+            let version: String = input[i + 1..].decode().decode_utf8()?.into();
+            // An empty version (a bare '@') is no version.
+            let version = if version.is_empty() {
+                None
+            } else {
+                Some(version)
+            };
+            Ok((&input[..i], version))
+        }
         _ => Ok((input, None)),
     }
 }
