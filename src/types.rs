@@ -35,7 +35,7 @@ impl TypeRules {
 
 #[rustfmt::skip]
 static RULES: &[TypeRules] = &[
-    TypeRules { ty: "apk", lowercase_namespace: true, ..TypeRules::DEFAULT },
+    TypeRules { ty: "apk", lowercase_name: true, lowercase_namespace: true, ..TypeRules::DEFAULT },
     TypeRules { ty: "bitbucket", lowercase_name: true, lowercase_namespace: true, ..TypeRules::DEFAULT },
     TypeRules { ty: "bitnami", namespace: Namespace::Prohibited, ..TypeRules::DEFAULT },
     TypeRules { ty: "brew", lowercase_name: true, lowercase_namespace: true, ..TypeRules::DEFAULT },

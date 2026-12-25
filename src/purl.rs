@@ -542,6 +542,18 @@ mod tests {
     }
 
     #[test]
+    fn test_apk_name_and_namespace_are_lowercased() {
+        let purl = PackageUrl::from_str("pkg:apk/Alpine/Curl@8.5.0-r0").unwrap();
+        assert_eq!(purl.namespace(), Some("alpine"));
+        assert_eq!(purl.name(), "curl");
+        assert_eq!(purl.to_string(), "pkg:apk/alpine/curl@8.5.0-r0");
+
+        let mut purl = PackageUrl::new("apk", "Curl").unwrap();
+        purl.with_namespace("Alpine").unwrap();
+        assert_eq!(purl.to_string(), "pkg:apk/alpine/curl");
+    }
+
+    #[test]
     fn test_cpan_namespace_is_optional() {
         let purl = PackageUrl::from_str("pkg:cpan/DateTime@1.55?author=DROLSKY").unwrap();
         assert_eq!(purl.namespace(), None);
