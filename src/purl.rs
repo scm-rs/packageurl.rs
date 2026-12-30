@@ -97,7 +97,7 @@ impl<'a> PackageUrl<'a> {
         if types::rules(&t).is_some_and(|rules| rules.lowercase_name) {
             n = to_lowercase(n);
         }
-        if t == "pypi" && n.chars().any(|c| matches!(c, '_' | '.' | '-')) {
+        if t == "pypi" && (n.contains(['_', '.']) || n.contains("--")) {
             n = Cow::Owned(normalize_pypi_name(&n));
         }
         Ok(Self::new_unchecked(t, n))
@@ -531,6 +531,14 @@ mod tests {
         }
         let purl = PackageUrl::new("pypi", "Zope.Interface").unwrap();
         assert_eq!(purl.to_string(), "pkg:pypi/zope-interface");
+    }
+
+    #[test]
+    fn test_pypi_normalized_name_is_not_copied() {
+        for name in ["requests", "django-rest-framework"] {
+            let purl = PackageUrl::new("pypi", name).unwrap();
+            assert!(std::ptr::eq(purl.name(), name), "{name}");
+        }
     }
 
     #[test]
